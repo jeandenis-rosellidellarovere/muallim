@@ -17,21 +17,24 @@
 <body>
   <header class="top">
     <span class="logo"><span lang="ar" dir="rtl">مُعَلِّم</span> Muʿallim</span>
-    <button class="icon-btn" data-go="settings" aria-label="Impostazioni">⚙︎</button>
+    <span class="topbtns">
+      <button class="icon-btn flag" id="langbtn" aria-haspopup="true">🇮🇹</button>
+      <button class="icon-btn" data-go="settings" aria-label="Impostazioni">⚙︎</button>
+    </span>
+    <div id="langmenu" class="langmenu hidden" role="menu"></div>
   </header>
   <main id="main"></main>
-  <nav class="tabs">
-    <button data-go="home"><span>☀︎</span>Oggi</button>
-    <button data-go="verbs"><span>✒︎</span>Verbi</button>
-    <button data-go="vocab"><span>🃏</span>Lessico</button>
-    <button data-go="sentences"><span>💬</span>Frasi</button>
-    <button data-go="texts"><span>📜</span>Testi</button>
-  </nav>
+  <nav class="tabs"></nav>
   <div id="toast" role="status"></div>
   <script src="js/morph.js"></script>
   <script src="js/vocab.js"></script>
   <script src="js/sentences.js"></script>
   <script src="js/texts.js"></script>
+  <script src="js/de/morph-de.js"></script>
+  <script src="js/de/vocab-de.js"></script>
+  <script src="js/de/sentences-de.js"></script>
+  <script src="js/de/texts-de.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -40,7 +40,7 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px 24px; }
 .tabs button.on { color: var(--accent); font-weight: 600; }
 
 .ar { font-family: var(--ar-font); font-size: 1.45rem; line-height: 1.9; }
-.ar-in { font-family: var(--ar-font); font-size: 1.15em; }
+.ar-in { font-family: var(--ar-font); font-size: 1.15em; unicode-bidi: isolate; }
 .ar.small { font-size: 1.1rem; line-height: 1.4; }
 .ar.big { font-size: 2.4rem; display: block; text-align: center; line-height: 1.8; }
 .ar.huge { font-size: 3rem; display: block; text-align: center; line-height: 1.8; }
@@ -213,3 +213,13 @@ details.sent { padding: 10px 14px; margin: 8px 0; }
 .navrow .primary, .navrow .ghost { margin-top: 0; }
 .small-ar { font-size: 1.4rem; line-height: 2; }
 .tabs button { font-size: .7rem; }
+
+/* ---------- v3: lingua ---------- */
+.top { position: relative; }
+.topbtns { display: flex; gap: 2px; align-items: center; }
+.flag { font-size: 1.4rem; }
+.langmenu { position: absolute; right: 12px; top: calc(100% - 4px); background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.15); padding: 6px; z-index: 20; display: grid; min-width: 160px; }
+.langmenu button { border: 0; background: none; text-align: left; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 1rem; }
+.langmenu button.on { background: var(--soft); font-weight: 700; }
+.langmenu button:hover { background: var(--soft); }
+a { color: var(--accent); }

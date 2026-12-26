@@ -68,6 +68,12 @@ const DEF_IMPF = {
        jus: { s: FA, d: FA + 'يَا', mp: FA + 'وْا', fp: FA + 'يْنَ', f2: FA + 'يْ' } },
 };
 
+// Radicali come [F, A, L]: nei quadrilitteri A è il nesso centrale (تَرْجَمَ: ت + رْج + م).
+function rad(verb) {
+  const r = [...verb.r];
+  return r.length === 4 ? [r[0], r[1] + SU + r[2], r[3]] : r;
+}
+
 // Infisso della forma VIII con le assimilazioni regolari.
 function inf8(f, vow) {
   if ('ويت'.includes(f)) return 'ت' + SH + vow;                 // اِتَّصَلَ
@@ -80,6 +86,10 @@ function inf8(f, vow) {
 
 // Forme: valore semantico e schema di citazione.
 const FORMS = {
+  9: { pat: 'اِفْعَلَّ', semantics: 'Colori e difetti fisici (اِحْمَرَّ «arrossire», اِسْوَدَّ «annerirsi»).' },
+  11: { pat: 'فَعْلَلَ', semantics: 'Quadrilittero base (تَرْجَمَ «tradurre», بَرْهَنَ «dimostrare»).' },
+  12: { pat: 'تَفَعْلَلَ', semantics: 'Riflessivo del quadrilittero (تَفَلْسَفَ «filosofare», تَزَلْزَلَ «tremare»).' },
+  14: { pat: 'اِفْعَلَلَّ', semantics: 'Quadrilittero di stato (اِطْمَأَنَّ «essere tranquillo»).' },
   1: { pat: 'فَعَلَ', semantics: 'Forma base: significato fondamentale della radice.' },
   2: { pat: 'فَعَّلَ', semantics: 'Intensivo o causativo (عَلِمَ «sapere» → عَلَّمَ «insegnare»); denominale.' },
   3: { pat: 'فَاعَلَ', semantics: 'Azione rivolta verso qualcuno, reciprocità o tentativo (قَاتَلَ «combattere contro»).' },
@@ -90,7 +100,7 @@ const FORMS = {
   8: { pat: 'اِفْتَعَلَ', semantics: 'Riflessivo/medio della I, spesso «per sé» (جَمَعَ «radunare» → اِجْتَمَعَ «riunirsi»).' },
   10: { pat: 'اِسْتَفْعَلَ', semantics: 'Richiedere, ritenere qualcosa tale (غَفَرَ «perdonare» → اِسْتَغْفَرَ «chiedere perdono»).' },
 };
-const ROMAN = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 10: 'X' };
+const ROMAN = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X', 11: 'QI', 12: 'QII', 14: 'QIV' };
 
 // Temi «sani»: [parte fino alla 2ª radicale inclusa, vocale della 2ª radicale]; la 3ª si aggiunge dopo.
 // pv = vocale del prefisso del muḍāriʿ; ip = prefisso dell'imperativo.
@@ -112,6 +122,11 @@ function sound(form, f, a, v) {
       ap: ['مُنْ' + f + FA + a, KA], pp: null, ms: ['اِنْ' + f + KA + a, FA + 'ا'] };
     case 8: return { p: ['اِ' + inf8(f, FA) + a, FA], i: [inf8(f, FA) + a, KA], pv: FA, ip: 'اِ',
       ap: ['مُ' + inf8(f, FA) + a, KA], pp: ['مُ' + inf8(f, FA) + a, FA], ms: ['اِ' + inf8(f, KA) + a, FA + 'ا'] };
+    case 11: return { p: [f + FA + a, FA], i: [f + FA + a, KA], pv: DA, ip: '',
+      ap: ['مُ' + f + FA + a, KA], pp: ['مُ' + f + FA + a, FA], ms: [f + FA + a, FA, FA + 'ةٌ'] };
+    case 12: return { p: ['تَ' + f + FA + a, FA], i: ['تَ' + f + FA + a, FA], pv: FA, ip: '',
+      ap: ['مُتَ' + f + FA + a, KA], pp: ['مُتَ' + f + FA + a, FA], ms: ['تَ' + f + FA + a, DA] };
+    case 9: case 14: return { p: ['', ''], i: ['', ''], pv: FA, ip: 'اِ', ap: null, pp: null };
     case 10: return { p: ['اِسْتَ' + f + SU + a, FA], i: ['سْتَ' + f + SU + a, KA], pv: FA, ip: 'اِ',
       ap: ['مُسْتَ' + f + SU + a, KA], pp: ['مُسْتَ' + f + SU + a, FA], ms: ['اِسْتِ' + f + SU + a, FA + 'ا'] };
   }
@@ -120,6 +135,9 @@ function sound(form, f, a, v) {
 // Classe effettiva per una data forma (es. un concavo in II/III/V/VI si comporta da sano).
 function behaviour(verb) {
   const c = verb.c || 'sound';
+  if (verb.f === 9) return 'f9';
+  if (verb.f === 14) return 'q4';
+  if (c === 'quad') return 'sound';
   if (c === 'hollow' && [2, 3, 5, 6].includes(verb.f)) return 'sound';
   if (c === 'gem' && [2, 3, 5, 6].includes(verb.f)) return 'sound';
   if (c === 'assim' && verb.f !== 1 && verb.f !== 8) return 'sound';
@@ -129,7 +147,7 @@ function behaviour(verb) {
 // ---------- Temi per classe: { perf:[open,closed], impf:[open,closed], impv:[open,closed] } ----------
 // open = davanti a desinenza vocalica; closed = davanti a desinenza che inizia con sukūn.
 function stems(verb) {
-  const [f, a, l] = [...verb.r];
+  const [f, a, l] = rad(verb);
   const S = sound(verb.f, f, a, verb.v || {});
   const b = behaviour(verb);
   const pv = S.pv;
@@ -152,6 +170,17 @@ function stems(verb) {
       M = [pre[2] + F + iv[0] + iv[1] + l, pre[2] + F + iv[0] + l];
     }
     return { perf: P, impf: I, impv: M, pv };
+  }
+  if (b === 'f9') {   // اِحْمَرَّ / اِحْمَرَرْتُ، يَحْمَرُّ / يَحْمَرِرْ
+    return { perf: ['اِ' + f + SU + a + FA + l + SH, 'اِ' + f + SU + a + FA + l + FA + l],
+      impf: [f + SU + a + FA + l + SH, f + SU + a + FA + l + KA + l],
+      impv: ['اِ' + f + SU + a + FA + l + SH, 'اِ' + f + SU + a + FA + l + KA + l], pv };
+  }
+  if (b === 'q4') {   // اِطْمَأَنَّ / اِطْمَأْنَنْتُ، يَطْمَئِنُّ / يَطْمَأْنِنْ
+    const [r1, r2, r3] = [...verb.r];
+    return { perf: ['اِ' + r1 + SU + r2 + FA + r3 + FA + l + SH, 'اِ' + r1 + SU + r2 + FA + r3 + SU + l + FA + l],
+      impf: [r1 + SU + r2 + FA + r3 + KA + l + SH, r1 + SU + r2 + FA + r3 + SU + l + KA + l],
+      impv: ['اِ' + r1 + SU + r2 + FA + r3 + KA + l + SH, 'اِ' + r1 + SU + r2 + FA + r3 + SU + l + KA + l], pv };
   }
   if (b === 'gem') {
     const v = verb.v || {};
@@ -196,9 +225,11 @@ function defTypes(verb) {
   return { perf: 'ay', impf: verb.f === 5 || verb.f === 6 ? 'a' : 'i' };
 }
 function defBases(verb) {
-  const [f, a] = [...verb.r];
+  const [f, a] = rad(verb);
   const S = sound(verb.f, f, a, verb.v || {});
-  return { p: S.p[0], i: S.i[0], m: S.ip + S.i[0], pv: S.pv };
+  const B = { p: S.p[0], i: S.i[0], m: S.ip + S.i[0], pv: S.pv };
+  if (verb.drop) { B.i = a; B.m = a; }
+  return Object.assign(B, verb.bases || {});
 }
 
 // ---------- Coniugazione ----------
@@ -239,11 +270,16 @@ function imperative(verb, pid, opt = {}) {
 }
 
 function participles(verb) {
-  const [f, a, l] = [...verb.r];
+  const [f, a, l] = rad(verb);
   const S = sound(verb.f, f, a, verb.v || {});
   const b = behaviour(verb);
   let ap, pp, ms;
-  if (b === 'def') {
+  if (b === 'f9') {
+    ap = 'مُ' + f + SU + a + FA + l + SH + TD; pp = null; ms = 'اِ' + f + SU + a + KA + l + FA + 'ا' + l + TD;
+  } else if (b === 'q4') {
+    const [r1, r2, r3] = [...verb.r];
+    ap = 'مُ' + r1 + SU + r2 + FA + r3 + KA + l + SH + TD; pp = null; ms = 'اِ' + r1 + SU + r2 + KA + r3 + SU + l + FA + 'ا' + l + TD;
+  } else if (b === 'def') {
     if (verb.f === 1) {
       ap = S.ap[0] + TK;
       pp = S.pp[0] + (l === 'و' ? DA + 'و' + SH + TD : KA + 'ي' + SH + TD);
@@ -287,6 +323,64 @@ function participles(verb) {
   return { ap: ap && orth(ap), pp: pp && orth(pp), ms: ms && orth(ms) };
 }
 
+// ---------- Passivo (majhūl) ----------
+// Temi sani del passivo: [fino alla 2ª radicale, vocale prima della 3ª].
+function soundP(form, f, a) {
+  switch (form) {
+    case 1: return { p: [f + DA + a, KA], i: [f + SU + a, FA] };
+    case 2: return { p: [f + DA + a + SH, KA], i: [f + FA + a + SH, FA] };
+    case 3: return { p: [f + DA + 'و' + a, KA], i: [f + FA + 'ا' + a, FA] };
+    case 4: return { p: ['أُ' + f + SU + a, KA], i: [f + SU + a, FA] };
+    case 5: return { p: ['تُ' + f + DA + a + SH, KA], i: ['تَ' + f + FA + a + SH, FA] };
+    case 6: return { p: ['تُ' + f + DA + 'و' + a, KA], i: ['تَ' + f + FA + 'ا' + a, FA] };
+    case 8: return { p: ['اُ' + inf8(f, DA) + a, KA], i: [inf8(f, FA) + a, FA] };
+    case 10: return { p: ['اُسْتُ' + f + SU + a, KA], i: ['سْتَ' + f + SU + a, FA] };
+    case 11: return { p: [f + DA + a, KA], i: [f + FA + a, FA] };
+    case 12: return { p: ['تُ' + f + DA + a, KA], i: ['تَ' + f + FA + a, FA] };
+  }
+  return null;
+}
+function hasPassive(verb) { return !verb.np && ![7, 9, 14].includes(verb.f); }
+function pstems(verb) {
+  const [f, a, l] = rad(verb);
+  const b = behaviour(verb);
+  const P = soundP(verb.f, f, a);
+  if (b === 'hollow') {
+    const F = verb.f === 8 ? inf8(f, '') : f;
+    const pre = { 1: ['', ''], 4: ['أُ', ''], 8: ['اُ', ''], 10: ['اُسْتُ', 'سْتَ'] }[verb.f];
+    return { perf: [pre[0] + F + KA + 'ي' + l, pre[0] + F + KA + l], impf: [pre[1] + F + FA + 'ا' + l, pre[1] + F + FA + l] };
+  }
+  if (b === 'gem') {
+    const F = verb.f === 8 ? inf8(f, '') : f;
+    if (verb.f === 1) return { perf: [f + DA + a + SH, f + DA + a + KA + l], impf: [f + FA + a + SH, f + SU + a + FA + l] };
+    if (verb.f === 4) return { perf: ['أُ' + f + KA + a + SH, 'أُ' + f + SU + a + KA + l], impf: [f + FA + a + SH, f + SU + a + FA + l] };
+    if (verb.f === 8) return { perf: ['اُ' + F + DA + a + SH, 'اُ' + F + DA + a + KA + l], impf: [F + FA + a + SH, F + FA + a + FA + l] };
+    return { perf: ['اُسْتُ' + f + KA + a + SH, 'اُسْتُ' + f + SU + a + KA + l], impf: ['سْتَ' + f + FA + a + SH, 'سْتَ' + f + SU + a + FA + l] };
+  }
+  const pf = P.p[0] + P.p[1] + l, im = P.i[0] + P.i[1] + l;
+  return { perf: [pf, pf], impf: [im, im] };
+}
+function perfectP(verb, pid) {
+  if (!hasPassive(verb)) return null;
+  if (behaviour(verb) === 'def') {
+    const [f, a] = rad(verb);
+    const base = (verb.pb && verb.pb.p) || soundP(verb.f, f, a).p[0];
+    return orth(base + DEF_PERF.iy[pid]);
+  }
+  const st = pstems(verb), end = PERF_END[pid];
+  return orth(st.perf[end[0] === SU ? 1 : 0] + end);
+}
+function imperfectP(verb, pid, mood = 'ind') {
+  if (!hasPassive(verb)) return null;
+  if (behaviour(verb) === 'def') {
+    const [f, a] = rad(verb);
+    const base = (verb.pb && verb.pb.i) || soundP(verb.f, f, a).i[0];
+    return orth(IMPF_PREF[pid] + DA + base + DEF_IMPF.a[mood][DEF_SLOT[pid]]);
+  }
+  const st = pstems(verb), end = IMPF_END[mood][pid];
+  return orth(IMPF_PREF[pid] + DA + st.impf[end[0] === SU ? 1 : 0] + end);
+}
+
 function citation(verb) { return perfect(verb, '3ms'); }
 function imperfectCitation(verb) { return imperfect(verb, '3ms'); }
 
@@ -321,6 +415,7 @@ function orth(w) {
     c[k] = set.includes(KA) ? 'ئ' : set.includes(DA) ? 'ؤ' : 'أ';
   }
   let s = c.join('');
+  s = s.replace(/^أُؤْ/, 'أُو').replace(/يَى$/, 'يَا');
   s = s.replace(/^أَأْ/, 'آ').replace(/^أَا/, 'آ').replace(/أَا/g, 'آ').replace(/^إِئْ/, 'إِي');
   s = s.replace(/^([ايتن][\u064E\u064F])أَا/, '$1آ');
   s = s.replace(/([نت])\u0652\1/g, '$1' + SH);           // آمَنْنَا → آمَنَّا، كُنْنَ → كُنَّ
@@ -337,7 +432,12 @@ const TENSES = [
   { id: 'sub', it: 'muḍāriʿ manṣūb (congiuntivo)', short: 'manṣūb', fn: (v, p, o) => imperfect(v, p, 'sub', o) },
   { id: 'jus', it: 'muḍāriʿ majzūm (iussivo)', short: 'majzūm', fn: (v, p, o) => imperfect(v, p, 'jus', o) },
   { id: 'imp', it: 'amr (imperativo)', short: 'amr', fn: (v, p, o) => imperative(v, p, o) },
+  { id: 'pperf', it: 'māḍī passivo (majhūl)', short: 'māḍī pass.', pas: true, fn: (v, p) => perfectP(v, p) },
+  { id: 'pind', it: 'muḍāriʿ passivo marfūʿ', short: 'marfūʿ pass.', pas: true, fn: (v, p) => imperfectP(v, p, 'ind') },
+  { id: 'psub', it: 'muḍāriʿ passivo manṣūb', short: 'manṣūb pass.', pas: true, fn: (v, p) => imperfectP(v, p, 'sub') },
+  { id: 'pjus', it: 'muḍāriʿ passivo majzūm', short: 'majzūm pass.', pas: true, fn: (v, p) => imperfectP(v, p, 'jus') },
 ];
+const PASSIVE_RULE = 'Passivo: nel māḍī u sulla prima vocale e i sulla penultima (كُتِبَ، أُخْرِجَ، اُسْتُخْرِجَ); nel muḍāriʿ prefisso in u e a sulla penultima (يُكْتَبُ، يُسْتَخْرَجُ). Concavi: قِيلَ / يُقَالُ; difettivi: دُعِيَ / يُدْعَى; sordi: مُدَّ / يُمَدُّ. Le forme VII e IX non hanno passivo.';
 
 const CLASSES = {
   sound: { it: 'Sani', ar: 'صَحِيح', rule: 'Verbo sano: nessuna radicale debole, le desinenze si aggiungono senza alterazioni.' },
@@ -345,6 +445,8 @@ const CLASSES = {
   assim: { it: 'Assimilati', ar: 'مِثَال', rule: 'Verbo assimilato (و iniziale): nella I forma la و cade nel muḍāriʿ e nell\u2019amr se la vocale tematica è i (وَعَدَ يَعِدُ عِدْ); nella VIII si assimila alla t (اِتَّصَلَ); dopo u/i diventa vocale lunga (يُوجِدُ، إِيجَاد).' },
   hollow: { it: 'Concavi', ar: 'أَجْوَف', rule: 'Verbo concavo (و/ي mediana): vocale lunga in sillaba aperta (قَالَ، يَقُولُ), breve in sillaba chiusa (قُلْتُ، لَمْ يَقُلْ، قُلْ). Nel māḍī chiuso: u per i verbi in و con muḍāriʿ in u, altrimenti i (سِرْتُ، خِفْتُ).' },
   def: { it: 'Difettivi', ar: 'نَاقِص', rule: 'Verbo difettivo (و/ي finale): la radicale debole si fonde con la desinenza (دَعَا، رَمَى، لَقِيَ). Nel majzūm e nell\u2019amr cade la vocale lunga finale (لَمْ يَدْعُ، اِرْمِ، تَعَالَ).' },
+  dw: { it: 'Doppiamente deboli', ar: 'لَفِيف', rule: 'Due radicali deboli (o debole + hamza): si sommano le regole delle due classi. وَقَى يَقِي قِ (assimilato + difettivo: cadono la و iniziale e la vocale finale); رَأَى يَرَى (nel muḍāriʿ e nell\u2019amr cade la hamza: لَمْ يَرَ، رَ); جَاءَ يَجِيءُ جِئْتُ (concavo + hamza); أَحْيَا يُحْيِي (ى dopo ي si scrive ا).' },
+  quad: { it: 'Quadrilitteri', ar: 'رُبَاعِيّ', rule: 'Quattro radicali: la I forma (فَعْلَلَ) si coniuga come la II dei triliteri (يُتَرْجِمُ، مُتَرْجِمٌ), la II (تَفَعْلَلَ) come la V (يَتَفَلْسَفُ، تَفَلْسُفٌ), la IV (اِفْعَلَلَّ) come un sordo (اِطْمَأَنَّ يَطْمَئِنُّ).' },
   gem: { it: 'Sordi', ar: 'مُضَاعَف', rule: 'Verbo sordo (2ª = 3ª radicale): le due radicali si fondono con lo shadda davanti a vocale (مَدَّ، يَمُدُّ), si separano davanti a sukūn (مَدَدْتُ، لَمْ يَمْدُدْ). Nel majzūm è corrente anche la forma contratta (لَمْ يَمُدَّ).' },
 };
 
@@ -470,7 +572,40 @@ const VERBS = [
   { r: 'شقق', f: 7, c: 'gem', it: 'spaccarsi, scindersi' },
   { r: 'مدد', f: 8, c: 'gem', it: 'estendersi' },
   { r: 'حقق', f: 10, c: 'gem', it: 'meritare' },
+  // Sordi con 3ª radicale ن (contrazione ظَنَنَّ)
+  { r: 'ظنن', f: 1, c: 'gem', v: { p: 'a', i: 'u' }, ms: 'ظَنٌّ', it: 'ritenere, supporre' },
+  // Forma IX
+  { r: 'حمر', f: 9, it: 'arrossire, diventare rosso' },
+  { r: 'صفر', f: 9, it: 'ingiallire, impallidire' },
+  { r: 'سود', f: 9, it: 'annerirsi' },
+  // Quadrilitteri
+  { r: 'ترجم', f: 11, c: 'quad', it: 'tradurre' },
+  { r: 'برهن', f: 11, c: 'quad', it: 'dimostrare' },
+  { r: 'زلزل', f: 11, c: 'quad', msx: 'زِلْزَالٌ', it: 'scuotere, far tremare' },
+  { r: 'دحرج', f: 11, c: 'quad', it: 'far rotolare' },
+  { r: 'فلسف', f: 12, c: 'quad', it: 'filosofare' },
+  { r: 'زلزل', f: 12, c: 'quad', it: 'tremare, vacillare' },
+  { r: 'طمءن', f: 14, c: 'quad', it: 'essere tranquillo, fidarsi' },
+  // Doppiamente deboli
+  { r: 'رءي', f: 1, c: 'def', k: 'dw', v: { p: 'a', i: 'a' }, ms: 'رُؤْيَةٌ', bases: { i: 'ر', m: 'ر' }, pb: { i: 'ر' }, it: 'vedere; ritenere' },
+  { r: 'رءي', f: 4, c: 'def', k: 'dw', bases: { p: 'أَر', i: 'ر', m: 'أَر' }, pb: { p: 'أُر', i: 'ر' }, ap: 'مُرٍ', pp: 'مُرًى', msx: 'إِرَاءَةٌ', it: 'mostrare, far vedere' },
+  { r: 'جيء', f: 1, c: 'hollow', k: 'dw', v: { p: 'a', i: 'i' }, ms: 'مَجِيءٌ', ap: 'جَاءٍ', pp: null, np: 1, it: 'venire' },
+  { r: 'شيء', f: 1, c: 'hollow', k: 'dw', v: { p: 'i', i: 'a' }, ms: 'مَشِيئَةٌ', ap: 'شَاءٍ', pp: null, np: 1, it: 'volere' },
+  { r: 'ءتي', f: 1, c: 'def', k: 'dw', v: { p: 'a', i: 'i' }, ms: 'إِتْيَانٌ', it: 'venire; portare (بِـ)' },
+  { r: 'ءتي', f: 4, c: 'def', k: 'dw', it: 'dare, portare' },
+  { r: 'وقي', f: 1, c: 'def', k: 'dw', drop: true, v: { p: 'a', i: 'i' }, ms: 'وِقَايَةٌ', it: 'proteggere, preservare' },
+  { r: 'وقي', f: 8, c: 'def', k: 'dw', pp: null, np: 1, it: 'temere (Dio), guardarsi' },
+  { r: 'ولي', f: 1, c: 'def', k: 'dw', drop: true, v: { p: 'i', i: 'i' }, ms: 'وِلَايَةٌ', it: 'seguire; governare' },
+  { r: 'حيي', f: 1, c: 'def', k: 'dw', v: { p: 'i', i: 'a' }, ms: 'حَيَاةٌ', ap: 'حَيٌّ', pp: null, np: 1, it: 'vivere' },
+  { r: 'حيي', f: 4, c: 'def', k: 'dw', it: 'far vivere, vivificare' },
+  { r: 'نوي', f: 1, c: 'def', v: { p: 'a', i: 'i' }, ms: 'نِيَّةٌ', it: 'avere l\u2019intenzione' },
 ];
 VERBS.forEach(v => { v.c = v.c || 'sound'; });
+// Verbi senza passivo personale (intransitivi o d'uso solo attivo).
+const NO_PASSIVE = ['قرب1', 'كرم1', 'سجد1', 'صبر1', 'كون1', 'سير1', 'نوم1', 'وقع1', 'وصل1', 'بقي1', 'كلم5', 'وجه5', 'شور6', 'عون6', 'عمل6', 'علو6',
+  'جمع8', 'خلف8', 'صبر8', 'ضرب8', 'طلع8', 'وصل8', 'وفق8', 'حوج8', 'زيد8', 'هدي8', 'مدد8', 'قوم10', 'غفر10', 'فلسف12', 'زلزل12', 'سءل6', 'وحد2'];
+VERBS.forEach(v => { if (NO_PASSIVE.includes(v.r + v.f)) v.np = 1; });
+const vclass = v => v.k || v.c;
 
-if (typeof module !== 'undefined') module.exports = { PERSONS, IMP_PERSONS, FORMS, VERBS, ROMAN, TENSES, CLASSES, perfect, imperfect, imperative, participles, citation, imperfectCitation, stripVowels, orth, behaviour };
+
+if (typeof module !== 'undefined') module.exports = { PERSONS, IMP_PERSONS, FORMS, VERBS, ROMAN, TENSES, CLASSES, PASSIVE_RULE, perfect, imperfect, imperative, perfectP, imperfectP, hasPassive, participles, citation, imperfectCitation, stripVowels, orth, behaviour, vclass };
