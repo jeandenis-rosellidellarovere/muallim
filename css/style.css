@@ -231,3 +231,15 @@ a { color: var(--accent); }
 .ytthumb { position: absolute; inset: 0; width: 100%; border: 0; cursor: pointer; background: #000 center / cover no-repeat; }
 .ytplay { display: inline-grid; place-items: center; width: 68px; height: 48px; border-radius: 14px; background: rgba(200, 0, 0, .9); color: #fff; font-size: 1.4rem; }
 .ytthumb:hover .ytplay { background: #e00; }
+
+/* ---------- sfondo: al-Ghazālī al telefono con Leone XIV ---------- */
+html { background: var(--bg); }
+body { background: transparent; isolation: isolate; min-height: 100vh; }
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url('../img/sfondo.svg') center bottom / cover no-repeat; opacity: .22;
+}
+@media (max-aspect-ratio: 1/1) { body::before { background-size: 100% auto; background-position: center 92%; opacity: .3; } }
+@media (prefers-color-scheme: dark) { body::before { opacity: .16; } }
+.card, .tile, .stat, .row, .chip, .opt { background-color: color-mix(in srgb, var(--paper) 84%, transparent); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+@media (max-aspect-ratio: 1/1) { body::before { background-position: center 70%; } }

@@ -1,8 +1,8 @@
 // Service worker: app shell in cache (offline), font scaricati e messi in cache al primo uso.
-const VERSION = 'muallim-v5';
+const VERSION = 'muallim-v6';
 const SHELL = ['./', 'index.html', 'css/style.css', 'js/morph.js', 'js/vocab.js', 'js/sentences.js', 'js/texts.js',
   'js/de/morph-de.js', 'js/de/vocab-de.js', 'js/de/sentences-de.js', 'js/de/texts-de.js', 'js/i18n.js', 'js/app.js',
-  'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'manifest.webmanifest', 'img/sfondo.svg', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
