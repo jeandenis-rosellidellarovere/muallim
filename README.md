@@ -1,29 +1,29 @@
 # Muʿallim (مُعَلِّم)
 
-PWA (app web installabile, funziona offline) per esercitare ogni giorno l'arabo classico.
+PWA (app web installabile, funziona offline) per esercitare l'arabo classico, divisa in quattro sezioni:
 
-- **Lezione quotidiana (~10 min)**: fino a 10 ripassi + 4 parole nuove, 5 esercizi di grammatica, 2 frasi da tradurre. Valori modificabili in ⚙︎.
-- **Grammatica**: esercizi generati automaticamente su māḍī, muḍāriʿ (marfūʿ / manṣūb / majzūm), amr, forme derivate I–X, maṣdar e participi; tabelle di coniugazione complete.
-- **Testi**: percorso graduale — sure brevi → al-Fātiḥa, hadith → Ibn Sīnā, al-Ghazālī → Ibn Rushd, con analisi parola per parola.
-- **Lessico**: 77 voci coraniche, giuridiche e filosofiche con ripetizione spaziata (SM-2 semplificato).
-- **Progressi**: salvati sul dispositivo; Esporta/Importa in ⚙︎ per spostarli tra telefono e PC.
+- **Verbi** — allenamento ad oltranza: coniugare, analizzare, riconoscere forme derivate e radici. Classi: sani,
+  hamzati, assimilati, concavi, difettivi, sordi; forme I–X (esclusa IX); māḍī, muḍāriʿ nei tre modi, amr, participi, maṣdar.
+  Filtri per classe, forma, tempo e tipo di esercizio; tabelle di coniugazione complete.
+- **Lessico** — flashcard con ripetizione spaziata (SM-2 semplificato), 376 voci in quattro mazzi: lessico di base,
+  Corano, teologia, filosofia.
+- **Frasi** — frasi di una o due righe dal Corano e dagli hadith: traduci (con aiuti parola per parola) o ricomponi
+  l'ordine delle parole; le frasi sbagliate tornano prima.
+- **Testi** — testi più lunghi (Corano, al-Ghazālī, prosa giornalistica) con l'iʿrāb di ogni parola, colori sintattici
+  e domande del tipo «tocca il fāʿil».
 
-## Provarla sul PC (Fedora)
+Progressi salvati sul dispositivo; Esporta/Importa in ⚙︎ per spostarli tra telefono e PC.
 
-    cd arabo-colto && python3 -m http.server 8000
+## Provarla sul PC
 
-Aprire http://localhost:8000 in Chrome/Chromium → icona «Installa» nella barra degli indirizzi.
+    cd muallim && python3 -m http.server 8000
 
-## Installarla su Android
+## Struttura
 
-Serve un indirizzo **HTTPS** (requisito delle PWA). La cartella è un sito statico: si può pubblicare
-gratis su GitHub Pages, Netlify o Cloudflare Pages. Poi in Chrome su Android: menu ⋮ → «Installa app».
-
-## Aggiungere contenuti
-
-- Testi: `js/texts.js` (frase vocalizzata, traduzione, analisi `[forma, glossa, radice, nota]`).
-- Lessico: `js/vocab.js`.
-- Verbi per gli esercizi: `VERBS` in `js/grammar.js` (solo radici sane; il generatore non gestisce
-  verbi hamzati, assimilati, concavi, difettivi o sordi).
+- `js/morph.js` — motore morfologico ed elenco dei verbi (`VERBS`). Le radici hamzate si scrivono con ء.
+  Esclusi: verbi doppiamente deboli (رأى، جاء…), passivo, quadrilitteri, 3ª radicale ن/ت nelle forme con contrazioni particolari.
+- `js/vocab.js` — lessico `[arabo, italiano, radice, nota, mazzo]`.
+- `js/sentences.js` — frasi brevi con analisi `[forma, glossa, radice, nota]` (le forme devono comparire nella frase).
+- `js/texts.js` — testi per la sintassi: ogni parola `[forma, funzione, glossa, nota]`, funzioni in `ROLES`.
 
 Dopo modifiche, aumentare `VERSION` in `sw.js` perché le app installate si aggiornino.
