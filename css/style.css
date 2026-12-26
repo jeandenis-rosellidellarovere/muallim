@@ -223,3 +223,11 @@ details.sent { padding: 10px 14px; margin: 8px 0; }
 .langmenu button.on { background: var(--soft); font-weight: 700; }
 .langmenu button:hover { background: var(--soft); }
 a { color: var(--accent); }
+
+/* ---------- video nella home ---------- */
+.yt h3 { margin: .3em 0 .5em; }
+.ytbox { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+.ytbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ytthumb { position: absolute; inset: 0; width: 100%; border: 0; cursor: pointer; background: #000 center / cover no-repeat; }
+.ytplay { display: inline-grid; place-items: center; width: 68px; height: 48px; border-radius: 14px; background: rgba(200, 0, 0, .9); color: #fff; font-size: 1.4rem; }
+.ytthumb:hover .ytplay { background: #e00; }

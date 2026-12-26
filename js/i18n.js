@@ -77,6 +77,8 @@ const STR = {
     'o.reset': 'Azzera tutti i progressi', 'o.resetConfirm': 'Cancellare davvero tutti i progressi?', 'o.footer': 'Muʿallim · funziona offline',
     'o.importConfirm': 'Sostituire i progressi di questo dispositivo con quelli del file?', 'o.imported': 'Progressi importati', 'o.badFile': 'File non valido',
     'o.saveFail': 'Impossibile salvare i progressi', 'o.lang': 'Lingua dell\u2019app',
+    'yt.kicker': '🎄 Una chicca', 'yt.play': 'Guarda il video',
+    'yt.note': 'Il maltese è una lingua semitica, discesa dall\u2019arabo siculo-maghrebino e scritta in caratteri latini: <i>ġej</i> è جَاءٍ («che viene», participio di جَاءَ), <i>il-Milied</i> è الْمِيلَادُ («la Natività», maṣdar di وَلَدَ). «Ġej il-Milied» = «il Natale sta arrivando».',
   },
   de: {
     'nav.home': 'Heute', 'nav.verbs': 'Verben', 'nav.vocab': 'Wortschatz', 'nav.sentences': 'Sätze', 'nav.texts': 'Texte',
@@ -133,6 +135,8 @@ const STR = {
     'o.reset': 'Gesamten Fortschritt löschen', 'o.resetConfirm': 'Wirklich den gesamten Fortschritt löschen?', 'o.footer': 'Muʿallim · funktioniert offline',
     'o.importConfirm': 'Den Fortschritt auf diesem Gerät durch den aus der Datei ersetzen?', 'o.imported': 'Fortschritt importiert', 'o.badFile': 'Ungültige Datei',
     'o.saveFail': 'Fortschritt konnte nicht gespeichert werden', 'o.lang': 'Sprache der App',
+    'yt.kicker': '🎄 Ein Leckerbissen', 'yt.play': 'Video ansehen',
+    'yt.note': 'Maltesisch ist eine semitische Sprache, hervorgegangen aus dem sizilianisch-maghrebinischen Arabisch und in lateinischer Schrift geschrieben: <i>ġej</i> ist جَاءٍ („kommend“, Partizip von جَاءَ), <i>il-Milied</i> ist الْمِيلَادُ („die Geburt Christi“, maṣdar von وَلَدَ). „Ġej il-Milied“ = „Weihnachten kommt“.',
   },
 };
 function t(key, ...args) {

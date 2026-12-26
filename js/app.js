@@ -676,6 +676,7 @@ function textMove(d) {
 // =====================================================================
 // HOME E IMPOSTAZIONI
 // =====================================================================
+const YT_ID = 'Feu3XWrgodA';
 function renderHome() {
   const xpT = S.xp[today()] || 0, goal = S.settings.goal;
   const V = S.verbs;
@@ -696,6 +697,14 @@ function renderHome() {
     <button class="tile big" data-go="vocab"><b>🃏 ${t('nav.vocab')}</b><span>${due ? t('home.vocabDue', due) : t('home.vocabNew', newWordsLeft())}</span></button>
     <button class="tile big" data-go="sentences"><b>💬 ${t('nav.sentences')}</b><span>${sdue ? t('home.sentDue', sdue) : t('home.sentNew', snew)}</span></button>
     <button class="tile big" data-go="texts"><b>📜 ${t('nav.texts')}</b><span>${t('home.texts', tdone, TEXTS.length)}</span></button>
+  </section>
+  <section class="card yt">
+    <div class="kicker">${t('yt.kicker')}</div>
+    <h3>Ġej il-Milied <small class="muted">· Fonzu l-Fenek</small></h3>
+    <div class="ytbox" id="ytbox">
+      <button class="ytthumb" data-act="yt-play" aria-label="${t('yt.play')}" style="background-image:url('https://i.ytimg.com/vi/${YT_ID}/hqdefault.jpg')"><span class="ytplay">▶</span></button>
+    </div>
+    <p class="muted small">${t('yt.note').replace(/([\u0600-\u06FF][\u0600-\u06FF\u064B-\u0652\u0670 ]*)/g, '<span class="ar-in" lang="ar" dir="rtl">$1</span>')}</p>
   </section>`;
 }
 function renderSettings() {
@@ -789,6 +798,10 @@ document.addEventListener('click', e => {
   if (d.scfg) { S.sentCfg[d.scfg] = d.val; save(); return render(); }
   if (d.txmode) { tx.mode = d.txmode; Object.assign(tx, { qs: null, mark: null, feedback: null, sel: null }); return render(); }
   const act = d.act;
+  if (act === 'yt-play') {
+    $('#ytbox').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${YT_ID}?autoplay=1&rel=0" title="Ġej il-Milied" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    return;
+  }
   if (act === 'export') return exportFile();
   if (act === 'reset-all') { if (confirm(t('o.resetConfirm'))) { S = structuredClone(DEFAULTS); save(); go('home'); } return; }
   // verbi
