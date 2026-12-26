@@ -1,4 +1,4 @@
-# Arabo colto
+# Muʿallim (مُعَلِّم)
 
 PWA (app web installabile, funziona offline) per esercitare ogni giorno l'arabo classico.
 

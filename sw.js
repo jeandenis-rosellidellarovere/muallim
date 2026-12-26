@@ -1,5 +1,5 @@
 // Service worker: app shell in cache (offline), font scaricati e messi in cache al primo uso.
-const VERSION = 'arabo-colto-v1';
+const VERSION = 'muallim-v2';
 const SHELL = ['./', 'index.html', 'css/style.css', 'js/grammar.js', 'js/texts.js', 'js/vocab.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 

@@ -481,7 +481,7 @@ function renderSettings() {
     <p class="muted">${arVoice ? `Voce trovata: ${esc(arVoice.name)}.` : 'Nessuna voce araba installata: su Android aggiungila da Impostazioni → Sintesi vocale (Google) → Installa dati vocali → Arabo.'}</p>
   </div>
   <button class="ghost danger" data-act="reset-all">Azzera tutti i progressi</button>
-  <p class="muted small center">Arabo colto · funziona offline</p>`;
+  <p class="muted small center">Muʿallim · funziona offline</p>`;
 }
 
 // ---------- Eventi ----------
@@ -564,7 +564,7 @@ document.addEventListener('click', e => {
 // ---------- Esporta / importa ----------
 function exportFile() {
   const blob = new Blob([JSON.stringify({ app: 'arabo-colto', v: 1, at: new Date().toISOString(), state: S }, null, 1)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `arabo-colto-${today()}.json`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `muallim-${today()}.json`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 function importFile(file) {
