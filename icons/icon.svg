@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="0" fill="#1f3a3d"/>
+  <circle cx="256" cy="256" r="190" fill="none" stroke="#b5832a" stroke-width="10"/>
+  <path d="M256 96 L284 228 L416 256 L284 284 L256 416 L228 284 L96 256 L228 228 Z" fill="none" stroke="#b5832a" stroke-width="8" opacity=".55"/>
+  <text x="256" y="318" text-anchor="middle" font-family="Amiri, Noto Naskh Arabic, serif" font-size="210" fill="#f6f1e7">ع</text>
+</svg>
